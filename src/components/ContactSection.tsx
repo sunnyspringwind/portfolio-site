@@ -139,7 +139,7 @@ const ContactSection: React.FC = () => {
   };
 
   const inputClasses = (field: FieldName) =>
-    `w-full rounded-lg border bg-black/50 px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:ring-2 ${
+    `w-full rounded-lg border bg-black/50 px-4 py-3 text-white placeholder-gray-500 focus:outline-hidden focus:ring-2 ${
       errors[field]
         ? "border-red-500 focus:ring-red-500/50"
         : "border-gray-700 focus:border-green-500 focus:ring-green-500/50"
@@ -173,7 +173,7 @@ const ContactSection: React.FC = () => {
     >
       <div className="w-full max-w-4xl">
         <div className="mb-12 text-center">
-          <h2 className="my-10 bg-gradient-to-r from-green-400 via-emerald-300 to-green-500 bg-clip-text text-4xl font-bold text-transparent md:mb-4 md:text-6xl">
+          <h2 className="my-10 bg-linear-to-r from-green-400 via-emerald-300 to-green-500 bg-clip-text text-4xl font-bold text-transparent md:mb-4 md:text-6xl">
             Get In Touch
           </h2>
           <p className="mx-auto max-w-2xl text-lg text-gray-400">

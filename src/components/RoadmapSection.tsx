@@ -85,14 +85,10 @@ const appliedAIRoadmap: RoadmapPhase[] = [
 ];
 
 const RoadmapSection = () => (
-  <section
-    id="roadmap"
-    tabIndex={-1}
-    className="relative min-h-screen bg-black p-6 text-white"
-  >
+  <section className="relative min-h-screen bg-black p-6 text-white">
     <div className="mx-auto max-w-5xl">
       <div className="mb-12 text-center">
-        <h2 className="my-10 bg-gradient-to-r from-green-400 via-emerald-300 to-green-500 bg-clip-text text-4xl font-bold text-transparent md:mb-4 md:text-6xl">
+        <h2 className="my-10 bg-linear-to-r from-green-400 via-emerald-300 to-green-500 bg-clip-text text-4xl font-bold text-transparent md:mb-4 md:text-6xl">
           Applied AI Learning Journey
         </h2>
         <p className="mx-auto max-w-2xl text-lg text-gray-400">
@@ -111,7 +107,7 @@ const RoadmapSection = () => (
       </div>
 
       <div className="relative">
-        <div className="absolute bottom-0 left-8 top-0 w-1 rounded-full bg-gradient-to-b from-gray-800 via-gray-700 to-gray-800" aria-hidden="true" />
+        <div className="absolute bottom-0 left-8 top-0 w-1 rounded-full bg-linear-to-b from-gray-800 via-gray-700 to-gray-800" aria-hidden="true" />
 
         {appliedAIRoadmap.map((phase) => (
           <div key={phase.id} className="relative mb-8">
@@ -170,7 +166,7 @@ const RoadmapSection = () => (
                           key={goal}
                           className="flex items-start gap-3 rounded-lg bg-gray-800/30 p-3"
                         >
-                          <div className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-green-400" aria-hidden="true" />
+                          <div className="mt-2 h-2 w-2 shrink-0 rounded-full bg-green-400" aria-hidden="true" />
                           <p className="leading-relaxed text-gray-300">{goal}</p>
                         </div>
                       ))}
@@ -212,7 +208,7 @@ const RoadmapSection = () => (
                             key={project}
                             className="flex items-start gap-3 rounded-lg border border-purple-800/20 bg-purple-900/10 p-3"
                           >
-                            <div className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-purple-400" aria-hidden="true" />
+                            <div className="mt-2 h-2 w-2 shrink-0 rounded-full bg-purple-400" aria-hidden="true" />
                             <p className="leading-relaxed text-gray-300">{project}</p>
                           </div>
                         ))}
@@ -227,9 +223,9 @@ const RoadmapSection = () => (
       </div>
 
       <div className="mt-16 text-center">
-        <div className="rounded-xl border border-gray-800 bg-gradient-to-r from-gray-900 via-black to-gray-900 p-8 backdrop-blur-sm">
+        <div className="rounded-xl border border-gray-800 bg-linear-to-r from-gray-900 via-black to-gray-900 p-8 backdrop-blur-sm">
           <div className="mb-4">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-pink-600">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-linear-to-br from-purple-500 to-pink-600">
               <Lightbulb className="h-8 w-8 text-white" aria-hidden="true" />
             </div>
           </div>

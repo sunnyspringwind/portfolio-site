@@ -94,7 +94,7 @@ const ProjectsSection = () => {
       className="bg-black py-16 pt-18 text-white"
     >
       <div className="container mx-auto px-4">
-        <h2 className="my-10 bg-gradient-to-r from-green-400 via-emerald-300 to-green-500 bg-clip-text text-center text-4xl font-bold text-transparent md:mb-4 md:text-6xl">
+        <h2 className="my-10 bg-linear-to-r from-green-400 via-emerald-300 to-green-500 bg-clip-text text-center text-4xl font-bold text-transparent md:mb-4 md:text-6xl">
           Portfolio
         </h2>
         <ul className="mb-8 flex flex-wrap justify-center gap-4">

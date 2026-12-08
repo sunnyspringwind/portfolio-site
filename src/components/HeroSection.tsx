@@ -1,20 +1,10 @@
-import { useEffect, useState } from "react";
 import { BsFacebook, BsGithub, BsEnvelope } from "react-icons/bs";
-import { ReactTyped } from "react-typed";
 
 import hero1 from "../assets/images/portfolio/hero1.webp";
 
+const taglines = ["Good Looking", "Developer", "AI Enthusiast", "Artist"];
+
 const HeroSection: React.FC = () => {
-  const [animateText, setAnimateText] = useState(false);
-
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setAnimateText(!query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-
   const reachMeClass = "rounded-full bg-black p-2";
 
   return (
@@ -33,7 +23,7 @@ const HeroSection: React.FC = () => {
       />
 
       <div className="absolute inset-0 flex flex-col items-center justify-center md:pl-10">
-        <h1 className="bg-gradient-to-r from-green-400 via-emerald-300 to-green-500 bg-clip-text text-4xl font-bold text-transparent sm:mb-4 md:text-6xl">
+        <h1 className="bg-linear-to-r from-green-400 via-emerald-300 to-green-500 bg-clip-text text-4xl font-bold text-transparent sm:mb-4 md:text-6xl">
           Ashish Limbu
         </h1>
         <p className="mb-6 text-lg md:text-2xl">
@@ -42,17 +32,12 @@ const HeroSection: React.FC = () => {
             <span className="sr-only">
               Developer, AI enthusiast, and artist
             </span>
-            <span aria-hidden="true">
-              {animateText ? (
-                <ReactTyped
-                  strings={["Good Looking", "Developer", "AI Enthusiast", "Artist"]}
-                  typeSpeed={50}
-                  backSpeed={40}
-                  loop
-                />
-              ) : (
-                "Developer"
-              )}
+            <span aria-hidden="true" className="tagline">
+              {taglines.map((tagline) => (
+                <span key={tagline} className="tagline-word">
+                  {tagline}
+                </span>
+              ))}
             </span>
           </span>
         </p>

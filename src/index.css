@@ -1,6 +1,4 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 :root {
   color-scheme: dark;
@@ -54,6 +52,54 @@
 
 details[open] .roadmap-chevron {
   transform: rotate(90deg);
+}
+
+/* CSS-only rotating tagline: one word visible at a time, no JS timers. */
+.tagline {
+  display: inline-grid;
+}
+
+.tagline-word {
+  grid-area: 1 / 1;
+  opacity: 0;
+  animation: tagline-cycle 12s infinite;
+}
+
+.tagline-word:nth-child(1) {
+  animation-delay: 0s;
+}
+.tagline-word:nth-child(2) {
+  animation-delay: -9s;
+}
+.tagline-word:nth-child(3) {
+  animation-delay: -6s;
+}
+.tagline-word:nth-child(4) {
+  animation-delay: -3s;
+}
+
+@keyframes tagline-cycle {
+  0%,
+  24% {
+    opacity: 1;
+  }
+  25%,
+  99% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tagline-word {
+    animation: none;
+    opacity: 0;
+  }
+  .tagline-word:first-child {
+    opacity: 1;
+  }
 }
 
 /* Native modal dialog: keep scroll gestures inside it, without locking the body. */

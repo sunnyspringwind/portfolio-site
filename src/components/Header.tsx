@@ -117,7 +117,7 @@ const Header: React.FC<HeaderProps> = ({ isMainPage }) => {
 
         <button
           type="button"
-          className="rounded-md p-2 focus:outline-none sm:hidden"
+          className="rounded-md p-2 focus:outline-hidden sm:hidden"
           aria-label="Toggle menu"
           aria-expanded={mobileMenuOpen}
           aria-controls={menuId}

@@ -1,6 +1,7 @@
 {
   "name": "portfolio-worker",
   "private": true,
+  "packageManager": "yarn@1.22.22",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",

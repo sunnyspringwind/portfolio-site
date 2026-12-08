@@ -5,7 +5,7 @@ const AboutSection: React.FC = () => (
     className="flex min-h-screen items-center justify-center bg-black px-4 text-white md:px-8 lg:px-16"
   >
     <div className="max-w-3xl text-center">
-      <h2 className="mb-4 bg-gradient-to-r from-green-400 via-emerald-300 to-green-500 bg-clip-text text-4xl font-bold text-transparent md:text-6xl">
+      <h2 className="mb-4 bg-linear-to-r from-green-400 via-emerald-300 to-green-500 bg-clip-text text-4xl font-bold text-transparent md:text-6xl">
         About Me
       </h2>
       <p className="mb-4 text-lg">

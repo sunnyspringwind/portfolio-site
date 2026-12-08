@@ -62,7 +62,7 @@ const ProjectDetails: React.FC<Project> = (project) => {
                     href={project.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-lg bg-gradient-to-r from-green-600 via-emerald-500 to-green-400 px-4 py-2 font-semibold text-black transition hover:brightness-110"
+                    className="rounded-lg bg-linear-to-r from-green-600 via-emerald-500 to-green-400 px-4 py-2 font-semibold text-black transition hover:brightness-110"
                   >
                     Visit Site
                   </a>
@@ -72,7 +72,7 @@ const ProjectDetails: React.FC<Project> = (project) => {
                     href={project.demo}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-lg bg-gradient-to-r from-purple-600 via-pink-500 to-purple-400 px-4 py-2 font-semibold text-white transition hover:brightness-110"
+                    className="rounded-lg bg-linear-to-r from-purple-600 via-pink-500 to-purple-400 px-4 py-2 font-semibold text-white transition hover:brightness-110"
                   >
                     Live Demo
                   </a>
