@@ -1,12 +1,16 @@
 import { Router } from "express";
-import {createMessage, deleteMessage, getAllMessage } from "../controllers/message.controller";
+import {
+  createMessage,
+  deleteMessage,
+  getAllMessage,
+} from "../controllers/message.controller";
+import { requireAdmin } from "../middleware/requireAdmin";
+import { rateLimit } from "../middleware/rateLimit";
 
-// router for sub routes that will get added to the app.use
 const router: Router = Router();
 
-router.get('/', getAllMessage);
-router.post('/', createMessage);
-router.delete('/', deleteMessage);
-
+router.get("/", requireAdmin, getAllMessage);
+router.post("/", rateLimit, createMessage);
+router.delete("/:id", requireAdmin, deleteMessage);
 
 export default router;

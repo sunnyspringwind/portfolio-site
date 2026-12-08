@@ -1,17 +1,21 @@
+@baseUrl = http://localhost:3000
+@adminKey = replace-with-ADMIN_API_KEY
 
-
-GET http://localhost:3000/api/message
+GET {{baseUrl}}/api/message
+x-api-key: {{adminKey}}
 ###
 
-POST http://localhost:3000/api/message
+POST {{baseUrl}}/api/message
 Content-Type: application/json
 
 {
   "name": "Ashis Limbu",
   "email": "ashis@example.com",
   "subject": "Hello",
-  "message": "This is a test message from .http file."
+  "message": "This is a test message from the .http file."
 }
 ###
 
-DELETE http://localhost:3000/api/message/68708a4b1dcdbc953fe085c5
+DELETE {{baseUrl}}/api/message/68708a4b1dcdbc953fe085c5
+x-api-key: {{adminKey}}
+###

@@ -1,61 +1,90 @@
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
+import mongoose from "mongoose";
 import Message from "../models/message.schema";
 
 interface MessageRequestBody {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
+  name?: unknown;
+  email?: unknown;
+  subject?: unknown;
+  message?: unknown;
 }
+
+const errorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : "Unknown error";
+
+const asString = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+const validateMessage = (body: MessageRequestBody) => {
+  const name = asString(body.name);
+  const email = asString(body.email);
+  const subject = asString(body.subject);
+  const message = asString(body.message);
+
+  if (name.length < 2 || name.length > 50) return "Invalid name";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return "Invalid email";
+  if (subject.length < 3 || subject.length > 100) return "Invalid subject";
+  if (message.length < 10 || message.length > 1000) return "Invalid message";
+
+  return { name, email, subject, message };
+};
 
 const createMessage = async (
   req: Request<{}, {}, MessageRequestBody>,
   res: Response
 ) => {
+  const valid = validateMessage(req.body);
+  if (typeof valid === "string") {
+    res.status(400).json({ error: valid });
+    return;
+  }
+
   try {
-    const { name, email, subject, message } = req.body;
-    const newMessage = await Message.create({ name, email, subject, message });
-    res.status(201).json(newMessage);
-  } catch (err: any) {
-    res.status(400).json({ error: err.message });
+    const created = await Message.create(valid);
+    res.status(201).json({
+      id: created._id,
+      name: created.name,
+      email: created.email,
+      subject: created.subject,
+      message: created.message,
+      dateCreated: created.dateCreated,
+    });
+  } catch (error) {
+    console.error("Failed to create message:", error);
+    res.status(500).json({ error: "Unable to save message" });
   }
 };
 
-const getAllMessage = async (req: Request, res: Response) => {
+const getAllMessage = async (_req: Request, res: Response) => {
   try {
-    const messsages = await Message.find();
-    res.status(200).json(messsages);
-  } catch (err: any) {
-    res.status(400).json({ error: err.message });
+    const messages = await Message.find().select("-__v");
+    res.status(200).json(messages);
+  } catch (error) {
+    console.error("Failed to list messages:", error);
+    res.status(500).json({ error: "Unable to list messages" });
   }
 };
 
-// Core logic function that returns the response (great for testing)
-// dont need the return values in express as far as i can tell
-export const deleteMessageLogic = async (
-  req: Request,
-  res: Response
-): Promise<Response> => {
-  const id = req.params.id as string;
+export const deleteMessageLogic = async (req: Request, res: Response) => {
+  const { id } = req.params;
 
-  if (!id) {
-    return res.status(400).json({ error: 'ID is required' });
+  if (!id || !mongoose.isValidObjectId(id)) {
+    res.status(400).json({ error: "A valid ID is required" });
+    return;
   }
 
   try {
     const deleted = await Message.findByIdAndDelete(id);
     if (!deleted) {
-      return res.status(404).json({ error: 'Message not found' });
+      res.status(404).json({ error: "Message not found" });
+      return;
     }
-
-    return res.status(200).json({ message: 'Message deleted successfully' });
-  } catch (err: any) {
-    return res.status(500).json({ error: err.message || 'Internal Server Error' });
+    res.status(204).end();
+  } catch (error) {
+    console.error("Failed to delete message:", errorMessage(error));
+    res.status(500).json({ error: "Unable to delete message" });
   }
 };
 
-export { createMessage, getAllMessage };
+export const deleteMessage = deleteMessageLogic;
 
-export const deleteMessage = async (req: Request, res: Response): Promise<void> => {
-  await deleteMessageLogic(req, res);
-}
+export { createMessage, getAllMessage };

@@ -1,35 +1,34 @@
-import express, {Request, Response} from 'express'
-import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-import cors from 'cors';
+import "./config/env";
+import express from "express";
+import mongoose from "mongoose";
+import cors from "cors";
 
-import {appConfig} from './config/app';
+import { appConfig } from "./config/app";
+import { dbConfig } from "./config/db";
+import messageRoutes from "./routes/message.routes";
 
-// default export import
-import messageRoutes from './routes/message.routes';
+const app = express();
 
-// create the app express framework
-const app = express()
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || appConfig.allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error("Origin not allowed by CORS"));
+    },
+  })
+);
+app.use(express.json({ limit: "16kb" }));
 
+app.use("/api/message", messageRoutes);
 
-// configs .env projectwide
-dotenv.config();
+mongoose
+  .connect(dbConfig.uri)
+  .then(() => console.log("MongoDB connected"))
+  .catch((error: unknown) => console.error("MongoDB connection error:", error));
 
-// database connection [mongoose]
-mongoose.connect('mongodb://127.0.0.1:27017/mydb').then(() => console.log('✅ MongoDB connected'))
-.catch(err => console.error('❌ MongoDB connection error:', err));
-
-// cors policy first
-app.use(cors({origin: 'http://localhost:5173'}))
-
-// middleware [parse json]
-app.use(express.json());
-
-// middlewares [modular route]
-app.use('/api/message', messageRoutes)
-
-// listen
-app.listen(appConfig.port, ()=>{
-    console.log(appConfig)
-    console.log(`Server is running at http://localhost:${appConfig.port}`);
-})
+app.listen(appConfig.port, () => {
+  console.log(`Server is running at http://localhost:${appConfig.port}`);
+});
