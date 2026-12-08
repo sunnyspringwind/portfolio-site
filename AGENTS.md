@@ -16,7 +16,12 @@ Frontend conventions:
 - Use Modern Web Guidance (`npx modern-web-guidance@latest search/retrieve`)
   before changing HTML/CSS/client-side JS.
 
-All contact-form requests use `VITE_CONTACT_ENDPOINT` (default:
-`/.netlify/functions/sendEmail`). The Netlify function requires `ALLOWED_ORIGIN`
-and Google OAuth mail settings. The Express backend requires `ALLOWED_ORIGINS`,
-`MONGODB_URI`, and `ADMIN_API_KEY` for read/delete routes.
+Hosting and mail:
+
+- The React app lives at the repository root. Its build output is `dist/`.
+- The Cloudflare Worker in `worker/` serves `dist/` and the contact API on
+  `https://ashishlimbu.info.np`.
+- Contact-form requests default to `/api/contact` via `VITE_CONTACT_ENDPOINT`.
+- The Worker uses Resend with the `RESEND_API_KEY` secret; `ALLOWED_ORIGINS`,
+  `FROM_EMAIL`, and `TO_EMAIL` are plain Worker vars in `worker/wrangler.toml`.
+- There is no separate backend package.

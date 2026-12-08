@@ -7,18 +7,12 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-/frontend/node_modules
-/frontend/dist
-/frontend/.env
+/node_modules
+worker/node_modules/
+/dist
+.env
 dist-ssr
 *.local
-
-# Node backend ignores
-/backend/node_modules/
-/backend/dist/
-/backend/.env
-/backend/public
-
 
 # Editor directories and files
 .vscode/*
@@ -31,6 +25,9 @@ dist-ssr
 *.sln
 *.sw?
 
-# Local Netlify folder
-.netlify
+# Local Cloudflare Worker state and secrets
+worker/.dev.vars
+worker/.wrangler/
+.wrangler/
+
 tests

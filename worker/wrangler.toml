@@ -1,0 +1,23 @@
+"$schema" = "./node_modules/wrangler/config-schema.json"
+name = "portfolio-site"
+main = "src/index.ts"
+compatibility_date = "2026-12-08"
+workers_dev = false
+
+[[routes]]
+pattern = "ashishlimbu.info.np"
+custom_domain = true
+
+[vars]
+ALLOWED_ORIGINS = "https://ashishlimbu.info.np,http://localhost:5173"
+FROM_EMAIL = "Portfolio <contact@ashishlimbu.info.np>"
+TO_EMAIL = "aaseslimbu2@gmail.com"
+
+[secrets]
+required = ["RESEND_API_KEY"]
+
+[assets]
+directory = "../dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = true

@@ -1,46 +1,52 @@
 # Portfolio site
 
-Personal portfolio for Ashish Limbu, hosted on Netlify. The frontend is React +
-TypeScript + Vite + Tailwind CSS; `netlify/functions/sendEmail.ts` handles the
-contact form. The optional `backend/` is an Express + Mongoose message API.
+Personal portfolio for Ashish Limbu, served from a single Cloudflare Worker at
+`https://ashishlimbu.info.np`. The Worker serves the built React app as static
+assets and handles the contact form at `POST /api/contact` using Resend.
 
-## Frontend
+The React app lives at the repository root; `worker/` contains the Cloudflare
+Worker. There is no separate backend.
+
+## App
 
 ```bash
-cd frontend
 yarn install
 yarn dev        # http://localhost:5173
 yarn lint
-yarn build
+yarn build      # writes ./dist, used by the Worker
+yarn preview
 ```
 
-Environment variables (Netlify site settings or a local `.env`):
-
-- `VITE_CONTACT_ENDPOINT` — optional; defaults to `/.netlify/functions/sendEmail`
-- `ALLOWED_ORIGIN` — comma-separated allowed origins for the mail function; required
-- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `USER_MAIL` — Gmail OAuth2 settings for the mail function
-
-The contact function rejects requests whose `Origin` is not allowlisted and sends
-plain-text email only.
-
-## Backend (optional)
+`VITE_CONTACT_ENDPOINT` is optional and defaults to `/api/contact`. For local
+development against a locally running Worker, set:
 
 ```bash
-cd backend
-yarn install
-yarn dev
-yarn build
+VITE_CONTACT_ENDPOINT=http://localhost:8787/api/contact
 ```
 
-Environment variables:
+## Worker
 
-- `PORT` — defaults to `3000`
-- `NODE_ENV` — defaults to `development`
-- `ALLOWED_ORIGINS` — comma-separated CORS allowlist (defaults to `http://localhost:5173`)
-- `MONGODB_URI` — defaults to a local MongoDB instance
-- `ADMIN_API_KEY` — required for `GET /api/message` and `DELETE /api/message/:id`
+```bash
+yarn build      # from the repository root
+cd worker
+corepack yarn install
+cp .dev.vars.example .dev.vars   # set a local test Resend key
+corepack yarn dev                # http://localhost:8787
+corepack yarn deploy             # publishes to ashishlimbu.info.np
+corepack yarn typecheck
+```
 
-`POST /api/message` is public but rate-limited and validated.
+Cloudflare configuration (`worker/wrangler.toml`):
+
+- Custom domain route: `ashishlimbu.info.np`
+- Static assets: `../dist` (the root build output) with SPA fallback for client-side routes
+- Worker-first routing so every response gets the security headers
+- Non-secret vars: `ALLOWED_ORIGINS`, `FROM_EMAIL`, `TO_EMAIL`
+- Secret (already set in production): `RESEND_API_KEY`
+
+The contact endpoint allowlists `Origin`, rejects invalid input, sends
+plain-text mail through Resend from `Portfolio <contact@ashishlimbu.info.np>` to
+`aaseslimbu2@gmail.com`, and never returns upstream error details.
 
 ## Modern Web Guidance
 

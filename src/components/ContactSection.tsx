@@ -102,7 +102,7 @@ const ContactSection: React.FC = () => {
 
     setIsSubmitting(true);
     const endpoint =
-      import.meta.env.VITE_CONTACT_ENDPOINT ?? "/.netlify/functions/sendEmail";
+      import.meta.env.VITE_CONTACT_ENDPOINT ?? "/api/contact";
 
     try {
       const response = await fetch(endpoint, {
