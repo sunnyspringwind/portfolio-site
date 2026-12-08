@@ -1,9 +1,12 @@
-const AppLayout = ({ children }: { children: React.ReactNode }) => {
-  return (
-    <div className="px-4 md:px-8 lg:px-16">
+const AppLayout = ({ children }: { children: React.ReactNode }) => (
+  <>
+    <a className="skip-link" href="#main-content">
+      Skip to main content
+    </a>
+    <main id="main-content" tabIndex={-1}>
       {children}
-    </div>
-  );
-};
+    </main>
+  </>
+);
 
 export default AppLayout;

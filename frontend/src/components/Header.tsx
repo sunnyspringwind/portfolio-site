@@ -1,142 +1,136 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+
+const navItems = [
+  { name: "Home", path: "#hero" },
+  { name: "About", path: "#about" },
+  { name: "Portfolio", path: "#portfolio" },
+  { name: "Roadmap", path: "#roadmap" },
+  { name: "Contact", path: "#contact" },
+];
 
 type HeaderProps = {
   isMainPage: boolean;
-}
-
-const Header: React.FC<HeaderProps> = ({isMainPage}) => {
-  const navItems = [
-    { name: "Home", path: "#hero" },
-    { name: "About", path: "#about" },
-    { name: "Portfolio", path: "#portfolio" },
-    { name: "Roadmap", path: "#roadmap" },
-    { name: "Contact", path: "#contact" },
-  ];
-
-  const [activeSection, setActiveSection] = useState<string>("hero");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const navigate = useNavigate();
-
-  const handleClick = (path: string) => {
-  if (isMainPage) {
-    document.getElementById(path.replace("#", ""))?.scrollIntoView({ behavior: "smooth" });
-  } else {
-    sessionStorage.setItem("scrollTarget", path.replace("#", ""));
-    navigate("/"); // Go to home
-  }
 };
 
-useEffect(() => {
-  const target = sessionStorage.getItem("scrollTarget");
-  if (target) {
-    setTimeout(() => {
-      document.getElementById(target)?.scrollIntoView({ behavior: "smooth" });
-      sessionStorage.removeItem("scrollTarget");
-    }, 100); // slight delay for DOM to load
-  }
-}, []);
+const Header: React.FC<HeaderProps> = ({ isMainPage }) => {
+  const [activeSection, setActiveSection] = useState("hero");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuId = useId();
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollPos = window.scrollY + window.innerHeight / 3;
+    if (!isMainPage) return;
 
-      let currentSection = "hero";
+    const supportsGrouping =
+      typeof CSS !== "undefined" && CSS.supports("scroll-target-group: auto");
+    let frame = 0;
 
-      navItems.forEach(({ path }) => {
-        const sectionId = path.replace("#", "");
-        const section = document.getElementById(sectionId);
-        if (section) {
-          const offsetTop = section.offsetTop;
-          if (scrollPos >= offsetTop) {
-            currentSection = sectionId;
-          }
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (supportsGrouping) {
+          const current = document.querySelector<HTMLAnchorElement>(
+            ".scrollspy-nav a:target-current"
+          );
+          setActiveSection(current?.hash.slice(1) ?? "hero");
+          return;
         }
+        const scrollPos = window.scrollY + window.innerHeight / 2;
+        let current = "hero";
+        for (const { path } of navItems) {
+          const section = document.getElementById(path.slice(1));
+          if (section && section.offsetTop <= scrollPos) current = section.id;
+        }
+        setActiveSection(current);
       });
-
-      setActiveSection(currentSection);
     };
 
-    window.addEventListener("scroll", handleScroll);
-    handleScroll();
+    sync();
+    document.addEventListener("scroll", sync, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("scroll", sync);
+    };
+  }, [isMainPage]);
 
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
 
-  const dropdownClasses =
-    "absolute opacity-0 scale-95 translate-y-2 pointer-events-none transition duration-300 ease-out delay-300 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-hover:delay-0 bg-slate-900 border ml-2 text-white";
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+    };
+  }, [mobileMenuOpen]);
+
+  const renderLink = (item: (typeof navItems)[number], mobile: boolean) => {
+    const isActive = activeSection === item.path.slice(1);
+    const classes = `${
+      mobile ? "block w-full" : ""
+    } transition-colors duration-200 hover:text-green-400 ${
+      isActive ? "font-semibold text-green-400" : "text-white"
+    }`;
+
+    const props = {
+      className: classes,
+      "aria-current": (isActive ? "true" : undefined) as "true" | undefined,
+      onClick: () => setMobileMenuOpen(false),
+    };
+
+    return isMainPage ? (
+      <a key={item.path} href={item.path} {...props}>
+        {item.name}
+      </a>
+    ) : (
+      <Link key={item.path} to={{ pathname: "/", hash: item.path }} {...props}>
+        {item.name}
+      </Link>
+    );
+  };
 
   return (
     <header
-      id="header"
-      className="z-40 fixed top-0 bg-black/80 backdrop-blur-md w-screen h-auto text-white"
+      ref={headerRef}
+      className="fixed top-0 z-40 h-auto w-full bg-black/80 text-white backdrop-blur-md"
     >
-      <div className="flex justify-between items-center p-5 max-w-7xl mx-auto">
-        <h1 className="text-xl font-bold">Personal</h1>
+      <div className="mx-auto flex max-w-7xl items-center justify-between p-5">
+        <p className="text-xl font-bold">Personal</p>
 
-        {/* Desktop Menu */}
-        <nav className="hidden sm:block">
+        <nav className="scrollspy-nav hidden sm:block" aria-label="Main navigation">
           <ul className="flex gap-8 text-center">
-            {navItems.map((item) =>
-              item.name === "Dropdown" ? (
-                <li
-                  key={item.path}
-                  className="hover:text-green-600 relative group cursor-pointer"
-                >
-                  {item.name}
-                  <ul className={dropdownClasses}>
-                    <li className="px-4 py-2 hover:text-green-600">Option 1</li>
-                    <li className="px-4 py-2 hover:text-green-600">Option 2</li>
-                    <li className="px-4 py-2 hover:text-green-600 group">
-                      Option 3
-                      <ul className={dropdownClasses}>
-                        <li className="px-4 py-2 hover:text-green-600">
-                          Option 1
-                        </li>
-                        <li className="px-4 py-2 hover:text-green-600">
-                          Option 2
-                        </li>
-                        <li className="px-4 py-2 hover:text-green-600">
-                          Option 3
-                        </li>
-                      </ul>
-                    </li>
-                  </ul>
-                </li>
-              ) : (
-                <li key={item.path}>
-                  <button
-                    onClick={() => {setMobileMenuOpen(false);handleClick(item.path)}}
-                    className={`transition-all duration-300 hover:text-green-400 ${
-                      activeSection === item.path.replace("#", "")
-                        ? "text-green-400 font-semibold shadow-[0_0_8px_rgba(74,222,128,0.8)]"
-                        : "text-white"
-                    }`}
-                  >
-                    {item.name}
-                  </button>
-                </li>
-              )
-            )}
+            {navItems.map((item) => (
+              <li key={item.path}>{renderLink(item, false)}</li>
+            ))}
           </ul>
         </nav>
 
-        {/* Mobile Hamburger Button */}
         <button
-          className="sm:hidden flex items-center p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-green-400"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          type="button"
+          className="rounded-md p-2 focus:outline-none sm:hidden"
           aria-label="Toggle menu"
+          aria-expanded={mobileMenuOpen}
+          aria-controls={menuId}
+          onClick={() => setMobileMenuOpen((open) => !open)}
         >
-          {/* Hamburger icon */}
           <svg
-            className="w-6 h-6 text-white"
+            className="h-6 w-6 text-white"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
           >
             {mobileMenuOpen ? (
-              // Close icon
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -144,7 +138,6 @@ useEffect(() => {
                 d="M6 18L18 6M6 6l12 12"
               />
             ) : (
-              // Hamburger icon
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -156,56 +149,19 @@ useEffect(() => {
         </button>
       </div>
 
-      {/* Mobile Menu Dropdown */}
-      <nav
-        className={`sm:hidden bg-black/90 backdrop-blur-md transition-max-height duration-300 ease-in-out overflow-hidden ${
-          mobileMenuOpen ? "max-h-screen" : "max-h-0"
-        }`}
-      >
-        <ul className="flex flex-col gap-4 p-6 text-center">
-          {navItems.map((item) =>
-            item.name === "Dropdown" ? (
-              <li
-                key={item.path}
-                className="hover:text-green-600 relative group cursor-pointer"
-              >
-                {item.name}
-                <ul className={dropdownClasses}>
-                  <li className="px-4 py-2 hover:text-green-600">Option 1</li>
-                  <li className="px-4 py-2 hover:text-green-600">Option 2</li>
-                  <li className="px-4 py-2 hover:text-green-600 group">
-                    Option 3
-                    <ul className={dropdownClasses}>
-                      <li className="px-4 py-2 hover:text-green-600">
-                        Option 1
-                      </li>
-                      <li className="px-4 py-2 hover:text-green-600">
-                        Option 2
-                      </li>
-                      <li className="px-4 py-2 hover:text-green-600">
-                        Option 3
-                      </li>
-                    </ul>
-                  </li>
-                </ul>
-              </li>
-            ) : (
-              <li key={item.path}>
-                <button
-                  onClick={() => {setMobileMenuOpen(false); handleClick(item.path)}} // close menu on link click
-                  className={`block w-full transition-all duration-300 hover:text-green-400 ${
-                    activeSection === item.path.replace("#", "")
-                      ? "text-green-400 font-semibold shadow-[0_0_8px_rgba(74,222,128,0.8)]"
-                      : "text-white"
-                  }`}
-                >
-                  {item.name}
-                </button>
-              </li>
-            )
-          )}
-        </ul>
-      </nav>
+      {mobileMenuOpen && (
+        <nav
+          id={menuId}
+          className="scrollspy-nav bg-black/90 backdrop-blur-md sm:hidden"
+          aria-label="Mobile navigation"
+        >
+          <ul className="flex flex-col gap-4 p-6 text-center">
+            {navItems.map((item) => (
+              <li key={item.path}>{renderLink(item, true)}</li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </header>
   );
 };

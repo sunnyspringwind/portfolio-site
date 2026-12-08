@@ -1,6 +1,4 @@
-// when backend is implemented add an automation for quote from google search
-
-import React, { useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 
 const fortunes = [
   "It's okay if you don't find beauty. It's okay to give up.",
@@ -12,66 +10,108 @@ const fortunes = [
 ];
 
 const FortuneCookie: React.FC = () => {
-  const [visible, setVisible] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [broken, setBroken] = useState(false);
-  const [fortune, setFortune] = useState('');
+  const [fortune, setFortune] = useState("");
 
-  const handleClick = () => {
-    if (!broken) {
-      setBroken(true);
-      const randomFortune = fortunes[Math.floor(Math.random() * fortunes.length)];
-      setFortune(randomFortune);
-    }
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || typeof HTMLDialogElement === "undefined") return;
+    if ("closedBy" in HTMLDialogElement.prototype) return;
+
+    const isOutside = (event: PointerEvent) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
+    };
+    let pressedOutside = false;
+    const onPointerDown = (event: PointerEvent) => {
+      pressedOutside = isOutside(event);
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      if (pressedOutside && isOutside(event)) dialog.close();
+    };
+
+    dialog.addEventListener("pointerdown", onPointerDown);
+    dialog.addEventListener("pointerup", onPointerUp);
+    return () => {
+      dialog.removeEventListener("pointerdown", onPointerDown);
+      dialog.removeEventListener("pointerup", onPointerUp);
+    };
+  }, []);
+
+  const handleCrack = () => {
+    if (broken) return;
+    setFortune(fortunes[Math.floor(Math.random() * fortunes.length)]);
+    setBroken(true);
   };
 
-  const reset = () => {
-    setVisible(false);
+  const handleClose = () => {
     setBroken(false);
-    setFortune('');
+    setFortune("");
   };
+
+  const closedByProps = { closedby: "any" } as Record<string, string>;
 
   return (
     <>
-      {/* Trigger Button */}
       <button
-        onClick={() => setVisible(true)}
-        className="p-2 bg-yellow-400 rounded-md hover:bg-yellow-500 shadow text-pink-600 font-semibold"
+        type="button"
+        onClick={() => dialogRef.current?.showModal()}
+        className="rounded-md bg-yellow-400 p-2 font-semibold text-black shadow hover:bg-yellow-500"
       >
         Open Fortune Cookie 🍪
       </button>
 
-      {/* Fortune Cookie Modal */}
-      {visible && (
-        <div className="fixed inset-0 bg-gradient-to-br from-gray-900 via-purple-900 to-black bg-opacity-50 z-40 flex items-center justify-center">
-          <div className="bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] p-6 rounded-xl shadow-lg relative w-80 z-50 text-center">
-            <button
-              onClick={reset}
-              className="absolute top-2 right-2 text-gray-500 hover:text-black"
-            >
-              ✖
-            </button>
+      <dialog
+        ref={dialogRef}
+        {...closedByProps}
+        aria-labelledby="fortune-title"
+        onClose={handleClose}
+        className="w-80 max-w-[calc(100%-2rem)] rounded-xl bg-slate-900 p-6 text-center text-white shadow-xl"
+      >
+        <button
+          type="button"
+          onClick={() => dialogRef.current?.close()}
+          aria-label="Close fortune cookie"
+          className="absolute right-2 top-2 text-gray-400 hover:text-white"
+        >
+          ✖
+        </button>
 
-            {/* Cookie Image */}
-            <img
-              src={
-                broken
-                  ? 'https://cdn-icons-png.flaticon.com/512/1046/1046862.png' // broken cookie
-                  : 'https://cdn-icons-png.flaticon.com/512/1046/1046790.png' // whole cookie
-              }
-              alt="Fortune Cookie"
-              onClick={handleClick}
-              className="h-24 mx-auto cursor-pointer transition-transform hover:scale-110"
+        <h1 id="fortune-title" className="mb-4 text-xl font-semibold text-pink-300">
+          Fortune Cookie
+        </h1>
+
+        <button
+          type="button"
+          onClick={handleCrack}
+          aria-label="Crack the fortune cookie"
+          autoFocus
+          className="mx-auto block transition-transform hover:scale-105"
+        >
+          <svg viewBox="0 0 100 100" className="h-24 w-24" aria-hidden="true">
+            <path
+              d="M20 55a30 30 0 0 1 60 0c0 8-4 12-10 12H30c-6 0-10-4-10-12Z"
+              fill="#d9a066"
+              stroke="#8b5a2b"
+              strokeWidth="3"
             />
+            <circle cx="38" cy="48" r="3" fill="#8b5a2b" />
+            <circle cx="58" cy="43" r="3" fill="#8b5a2b" />
+            <circle cx="69" cy="55" r="3" fill="#8b5a2b" />
+            <path d="M30 67q20 12 40 0" fill="none" stroke="#8b5a2b" strokeWidth="3" />
+          </svg>
+        </button>
 
-            {/* Fortune Text */}
-            {broken && (
-              <p className="mt-4 font-medium text-gray-300">
-                “{fortune}”
-              </p>
-            )}
-          </div>
-        </div>
-      )}
+        <p className="mt-4 font-medium text-gray-200" aria-live="polite">
+          {broken ? `“${fortune}”` : "Click the cookie to reveal your fortune."}
+        </p>
+      </dialog>
     </>
   );
 };

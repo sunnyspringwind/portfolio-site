@@ -1,30 +1,27 @@
 type ToastProps = {
-  show: boolean;
   message: string;
-  type: 'success' | 'error';
+  type: "success" | "error";
   onClose: () => void;
 };
 
-const Toast: React.FC<ToastProps> = ({ show, message, type, onClose }) => {
-  if (!show) return null;
-
-  return (
-    <div
-      className={`fixed top-4 z-50 right-4 p-4 rounded-lg shadow-lg transition-all duration-500 transform translate-y-0 ${
-        type === 'success' ? 'bg-green-500' : 'bg-red-500'
-      }`}
+const Toast: React.FC<ToastProps> = ({ message, type, onClose }) => (
+  <div
+    role={type === "error" ? "alert" : "status"}
+    aria-live={type === "error" ? "assertive" : "polite"}
+    className={`fixed right-4 top-4 z-50 flex items-center gap-2 rounded-lg p-4 shadow-lg ${
+      type === "success" ? "bg-green-500" : "bg-red-500"
+    }`}
+  >
+    <p className="font-medium text-white">{message}</p>
+    <button
+      type="button"
+      onClick={onClose}
+      aria-label="Dismiss notification"
+      className="text-white/80 hover:text-white"
     >
-      <div className="flex items-center gap-2">
-        <p className="text-white font-medium">{message}</p>
-        <button
-          onClick={onClose}
-          className="text-white/80 hover:text-white"
-        >
-          ×
-        </button>
-      </div>
-    </div>
-  );
-};
+      ×
+    </button>
+  </div>
+);
 
 export default Toast;
