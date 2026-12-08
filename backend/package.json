@@ -4,7 +4,6 @@
   "main": "index.ts",
   "license": "MIT",
   "dependencies": {
-    "class-validator": "^0.14.2",
     "cors": "^2.8.5",
     "dotenv": "^17.0.1",
     "express": "^5.1.0",
